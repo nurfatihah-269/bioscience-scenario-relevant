@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malaysian Agrotechnology: Derivatives in Oil Palm Growth</title>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #e8f5e9;
+            --secondary: #1565c0;
+            --text: #263238;
+            --border: #cfd8dc;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        header {
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        h1 { margin: 0; color: var(--primary); font-size: 24px; }
+        h2 { color: var(--primary); font-size: 18px; margin-top: 25px; border-bottom: 1px solid var(--border); padding-bottom: 5px;}
+        .badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        .grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        @media(min-width: 768px) {
+            .grid { flex-direction: row; }
+            .left-col { flex: 1.2; }
+            .right-col { flex: 0.8; }
+        }
+        .math-box {
+            background: #f1f8e9;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        .math-box div { margin-bottom: 8px; }
+        .math-box div:last-child { margin-bottom: 0; }
+        .interactive-panel {
+            background: #e3f2fd;
+            border: 1px solid #90caf9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 150px;
+            transition: all 0.3s ease;
+        }
+        .chart-container {
+            position: relative;
+            margin: 20px 0;
+            height: 400px;
+            width: 100%;
+        }
+        .footer-references {
+            margin-top: 40px;
+            font-size: 11px;
+            color: #78909c;
+            border-top: 1px solid var(--border);
+            padding-top: 15px;
+        }
+        .instruction-flash {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 10px 15px;
+            font-size: 13px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Oil Palm Biomass Accumulation</h1>
+        <div class="badge">Agrotechnology Context: Mathematical Modeling</div>
+    </header>
+
+    <div class="grid">
+        <!-- Left Column: Chart Area -->
+        <div class="left-col">
+            <div class="instruction-flash">
+                💡 <strong>Interactive Feature:</strong> Click anywhere directly on the blue line grid or data points to fire the derivative engine and calculate the instantaneous growth rate for that year!
+            </div>
+            <div class="chart-container">
+                <canvas id="growthChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Right Column: Explanations & Math Formulas -->
+        <div class="right-col">
+            <h2>The Bioscience Problem</h2>
+            <p>
+                In Malaysian precision carbon accounting and estate management, tracking <strong>Aboveground Biomass (AGB)</strong> allows agronomists to determine the optimal felling cycle and calculate precise carbon sequestration rates. 
+            </p>
+            <p>
+                While cumulative yield maps an <em>S-curve (Sigmoid)</em>, management needs to evaluate the <strong>instantaneous rate of biomass expansion</strong> to identify exactly when the oil palm reaches its physiological peak performance. This peak is found using the <strong>first derivative $f'(x)$</strong>.
+            </p>
+
+            <h2>Mathematical Modeling</h2>
+            <div class="math-box">
+                <div><strong>Biomass Function:</strong></div>
+                <div>f(x) = 450 / (1 + 35 * e^(-0.35 * x))</div>
+                <br>
+                <div><strong>First Derivative (Rate of Change):</strong></div>
+                <div>f'(x) = (5512.5 * e^(-0.35 * x)) / (1 + 35 * e^(-0.35 * x))^2</div>
+            </div>
+
+            <!-- Dynamic Output Box -->
+            <div class="interactive-panel" id="outputBox">
+                <h3 style="margin-top:0; color:var(--secondary);">Calculated Dynamic Derivative</h3>
+                <p id="promptText">Click on the chart to select an age point ($x$) and inspect the derivative properties ($f'(x)$).</p>
+                <div id="resultContent" style="display:none;">
+                    <p><strong>Selected Age ($x$):</strong> <span id="outX"></span> Years Old</p>
+                    <p><strong>Total Weight ($f(x)$):</strong> <span id="outFx"></span> kg per palm</p>
+                    <p><strong>Instantaneous Growth Rate ($f'(x)$):</strong> <span id="outDFx" style="color:#d32f2f; font-weight:bold;"></span> kg/year</p>
+                    <hr style="border:0; border-top:1px solid #90caf9;">
+                    <p id="laymanExplanation" style="font-style: italic; font-size: 14px; color:#1565c0;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-references">
+        <strong>Biological Parameters & Logic Sources:</strong> 
+        1. <em>Malaysian Palm Oil Board (MPOB)</em> standard replanting guidelines (25-year agricultural rotations). 
+        2. Allometric scaling coefficients adapted from regional peer studies: <em>"Relationships between Crown Size and Aboveground Biomass of Oil Palms" (UKM Journal of Science and Technology)</em> and sigmoidal yield modeling foundations from <em>"Nonlinear Growth Models for Modeling Oil Palm Yield Growth" (Journal of Mathematics and Statistics)</em>.
+    </div>
+</div>
+
+<script>
+    // 1. Core Functions Setup
+    function f(x) {
+        return 450 / (1 + 35 * Math.exp(-0.35 * x));
+    }
+
+    function fPrime(x) {
+        const num = 5512.5 * Math.exp(-0.35 * x);
+        const den = Math.pow(1 + 35 * Math.exp(-0.35 * x), 2);
+        return num / den;
+    }
+
+    // 2. Generate Dataset for 0 to 25 Years
+    const yearsData = [];
+    const biomassData = [];
+    for (let x = 0; x <= 25; x++) {
+        yearsData.push(x);
+        biomassData.push(f(x).toFixed(2));
+    }
+
+    // 3. Render Chart.js
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    const growthChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: yearsData,
+            datasets: [{
+                label: 'Total Palm Biomass f(x) (kg)',
+                data: biomassData,
+                borderColor: '#1565c0',
+                backgroundColor: 'rgba(21, 101, 192, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.2,
+                pointRadius: 5,
+                pointHoverRadius: 8,
+                pointBackgroundColor: '#1565c0'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: { enabled: true }
+            },
+            scales: {
+                x: { 
+                    title: { display: true, text: 'Palm Age (Years in Field)', font: { weight: 'bold' } } 
+                },
+                y: { 
+                    title: { display: true, text: 'Dry Aboveground Biomass (kg)', font: { weight: 'bold' } },
+                    min: 0,
+                    max: 500
+                }
+            },
+            // Trigger calculations when hitting graph coordinates
+            onClick: (e, elements) => {
+                const canvasPosition = Chart.helpers.getRelativePosition(e, growthChart);
+                const dataX = growthChart.scales.x.getValueForPixel(canvasPosition.x);
+                
+                // Keep values bound within our 0-25 year scope
+                if (dataX >= 0 && dataX <= 25) {
+                    const exactX = Math.round(dataX);
+                    updateDerivativeDisplay(exactX);
+                }
+            }
+        }
+    });
+
+    // 4. Compute and Explain the Derivative at the User's Click Event
+    function updateDerivativeDisplay(year) {
+        const weight = f(year).toFixed(2);
+        const rate = fPrime(year).toFixed(2);
+
+        document.getElementById('promptText').style.display = 'none';
+        document.getElementById('resultContent').style.display = 'block';
+        
+        document.getElementById('outX').innerText = year;
+        document.getElementById('outFx').innerText = weight;
+        document.getElementById('outDFx').innerText = "+" + rate;
+
+        // Generate dynamic agronomic analysis based on the derivative value
+        let explanation = "";
+        if (year <= 5) {
+            explanation = `🌱 **Early Expansion Stage:** The derivative is quite small (${rate} kg/year), but increasing. The seedling is prioritizing deep root development in the soil before launching heavy upward trunk expansion.`;
+        } else if (year > 5 && year <= 12) {
+            explanation = `⚡ **Peak Vegetative Acceleration:** The derivative is at its absolute maximum near Year 10! The palm is packing on up to ${rate} kg of dry organic matter per year. This marks the most resource-hungry phase where structural fertilizer allocations (Nitrogen/Potassium) yield the highest returns.`;
+        } else if (year > 12 && year <= 20) {
+            explanation = `⚖️ **Mature Stability Stage:** While the total weight is still climbing, the derivative is dropping down to ${rate} kg/year. The palm has formed its full canopy footprint. Energy is transitioning heavily away from trunk structural growth into producing Fresh Fruit Bunches (FFB) for palm oil extraction.`;
+        } else {
+            explanation = `🍂 **Senescent Plateau:** The derivative has flattened near zero (${rate} kg/year). The palm has reached architectural equilibrium. It accumulates almost no new structural mass, validating why standard Malaysian estates mark Year 25 as the ideal structural threshold for economic felling and replanting.`;
+        }
+
+        document.getElementById('laymanExplanation').innerHTML = explanation;
+    }
+</script>
+
+</body>
+</html>
